@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>메타 광고 리포트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/chart.umd.js"></script>
+<script src="config.js"></script>
+</head>
+<body class="locked">
+<header class="top">
+  <div class="top-inner">
+    <div class="title">
+      <h1 id="title">메타 광고 리포트</h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="controls">
+      <div class="presets" id="presets"></div>
+      <div class="custom" id="custom" hidden>
+        <input type="date" id="from"> <span>~</span> <input type="date" id="to">
+        <button class="btn" id="apply">적용</button>
+      </div>
+      <select id="productFilter" class="select" title="제품 필터"></select>
+      <button class="btn" id="csv">CSV 다운로드</button>
+      <button class="btn" id="lockBtn" title="저장된 비밀번호를 지우고 잠급니다">잠그기</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<div id="notice" class="banner" hidden></div>
+<main id="main"><div class="loading">데이터를 불러오는 중입니다…</div></main>
+<footer class="foot" id="foot"></footer>
+<div id="tip" class="tip" hidden></div>
+<script src="assets/app.js"></script>
+</body>
+</html>

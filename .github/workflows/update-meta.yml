@@ -1,0 +1,52 @@
+name: 메타 데이터 업데이트
+
+on:
+  schedule:
+    - cron: "23 21 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "최근 일수"
+        required: false
+        default: "30"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: meta-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install --quiet "cryptography>=43,<60"
+
+      - name: Fetch
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          REPORT_PASSWORD: ${{ secrets.REPORT_PASSWORD }}
+          META_AD_ACCOUNT_ID: ${{ vars.META_AD_ACCOUNT_ID }}
+          FETCH_DAYS: ${{ github.event.inputs.days || '30' }}
+        run: python scripts/fetch_meta.py
+
+      - name: Commit
+        run: |
+          git config user.name "meta-report-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/report.enc
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "data $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+            git push
+          fi

@@ -11,6 +11,7 @@
 환경변수
   META_ACCESS_TOKEN   시스템 사용자 토큰 (ads_read 권한) — 저장소 Secret
   REPORT_PASSWORD     리포트를 여는 비밀번호 (12자 이상) — 저장소 Secret
+                      PUBLIC으로 두면 비밀번호 없이 누구나 볼 수 있게 저장합니다.
   META_AD_ACCOUNT_ID  광고계정 ID (선택). 비우면 토큰으로 볼 수 있는 계정이 1개일 때 그 계정 사용
   FETCH_DAYS          다시 불러올 최근 일수 (기본 30, 저장된 데이터가 없으면 자동으로 180)
   META_API_VERSION    Graph API 버전 (비우면 자동 선택)
@@ -270,7 +271,7 @@ def main():
     global ACCOUNT, DAYS
     if not TOKEN:
         die("META_ACCESS_TOKEN이 없습니다. Settings › Secrets and variables › Actions에 등록하세요.")
-    if len(PASSWORD) < 12:
+    if PASSWORD != vault.PUBLIC and len(PASSWORD) < 12:
         die("REPORT_PASSWORD가 없거나 12자보다 짧습니다. Settings › Secrets and variables › Actions에 12자 이상으로 등록하세요.")
     if not ACCOUNT:
         accounts = find_accounts()
@@ -384,7 +385,7 @@ def main():
                    "age_sales": has(read("age_gender", [])), "place_sales": has(read("placement", []))})
     os.makedirs(os.path.dirname(VAULT), exist_ok=True)
     vault.seal(STORE, PASSWORD, VAULT)
-    print(f"완료 — 일별 {len(daily)}행, 소재 {len(ads)}개 (암호화 저장)")
+    print(f"완료 — 일별 {len(daily)}행, 소재 {len(ads)}개 ({'공개' if PASSWORD == vault.PUBLIC else '암호화'} 저장)")
 
 
 def rows_in(rows, since):

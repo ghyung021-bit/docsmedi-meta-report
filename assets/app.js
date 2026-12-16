@@ -115,6 +115,7 @@
   }
 
   async function openVault(box) {
+    if (box.plain) { D.open = true; return box.plain; }   // 비밀번호 없이 공개한 리포트
     for (const s of [tabPw, devicePw]) {
       const pw = s.get();
       if (!pw) continue;
@@ -701,7 +702,7 @@
       ? "협력광고(네이버) 전환이 잡히지 않고 일반 픽셀 구매만 있습니다. 캠페인에서 협력광고와 네이버 카탈로그가 선택됐는지 확인해 주세요."
       : "아직 협력광고 구매가 잡히지 않았습니다. 광고비·클릭은 정상 집계 중입니다.";
     $("#notice").hidden = !notice; $("#notice").textContent = notice;
-    $("#lockBtn").hidden = !D.daily.length;
+    $("#lockBtn").hidden = D.open || !D.daily.length;
     $("#lockBtn").addEventListener("click", () => { tabPw.del(); devicePw.del(); location.reload(); });
     $("#foot").innerHTML = `
       <p>· 구매·매출·장바구니·상품 조회는 네이버 스마트스토어가 공유한 협력광고 상품(카탈로그 세그먼트) 기준이며, 광고세트의 기여 설정을 따릅니다. 스마트스토어 실매출과 다를 수 있습니다.</p>

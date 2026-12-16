@@ -13,6 +13,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 ITER = 600_000
+PUBLIC = "PUBLIC"   # REPORT_PASSWORD를 이 값으로 두면 암호화하지 않고 누구나 볼 수 있게 저장합니다.
 b64 = lambda b: base64.b64encode(b).decode()
 
 
@@ -21,6 +22,10 @@ def _key(password, salt, iterations):
 
 
 def seal(obj, password, path):
+    if password == PUBLIC:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"v": 1, "plain": obj}, f, ensure_ascii=False, separators=(",", ":"))
+        return
     raw = gzip.compress(json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 9)
     salt, iv = os.urandom(16), os.urandom(12)
     ct = AESGCM(_key(password, salt, ITER)).encrypt(iv, raw, None)
@@ -32,6 +37,8 @@ def unseal(password, path):
     """복호화한 내용을 돌려줍니다. 비밀번호가 다르면 None."""
     with open(path, encoding="utf-8") as f:
         box = json.load(f)
+    if "plain" in box:
+        return box["plain"]
     d = base64.b64decode
     try:
         raw = AESGCM(_key(password, d(box["salt"]), box["iter"])).decrypt(d(box["iv"]), d(box["ct"]), None)
